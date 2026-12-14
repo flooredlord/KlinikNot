@@ -1,0 +1,49 @@
+<Window x:Class="Lite.Main" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="KlinikNot Lite" Width="505" Height="750"
+ MinWidth="460" MinHeight="590" Background="#F1F6F7" Foreground="#173645" FontSize="14">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Padding" Value="10,8"/><Setter Property="Margin" Value="0,4,6,4"/>
+   <Setter Property="Background" Value="#D7E9EA"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="AcceptsReturn" Value="True"/>
+   <Setter Property="VerticalScrollBarVisibility" Value="Auto"/><Setter Property="Padding" Value="10"/>
+   <Setter Property="BorderBrush" Value="#CBDDE1"/><Setter Property="IsUndoEnabled" Value="False"/>
+  </Style>
+ </Window.Resources>
+ <Grid Margin="18" x:Name="Panel">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+   <RowDefinition Height="1.1*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <StackPanel>
+   <TextBlock FontSize="24" FontWeight="SemiBold">KlinikNot   ·   Lite</TextBlock>
+   <TextBlock Margin="0,6" TextWrapping="Wrap">Octomed öndeyken Ctrl + Shift + E ile görünür pencereyi oku.</TextBlock>
+   <WrapPanel>
+    <Button Content="3 sn sonra oku" Click="Delay"/>
+    <Button x:Name="Mic" Content="Dikte başlat" Click="Record"/>
+    <Button Content="Yeni hasta" Click="Reset"/>
+   </WrapPanel>
+   <TextBlock x:Name="Status" Foreground="#086B63" TextWrapping="Wrap" Margin="0,6" Text="Yerel çalışma · Yalnızca sentetik verilerle deneyin"/>
+  </StackPanel>
+  <TabControl Grid.Row="1" x:Name="Tabs">
+   <TabItem Header="Ekran"><TextBox x:Name="Raw"/></TabItem>
+   <TabItem Header="Anamnez kaynağı"><TextBox x:Name="Source"/></TabItem>
+   <TabItem Header="Tetkik adayları"><TextBox x:Name="Lab"/></TabItem>
+  </TabControl>
+  <StackPanel Grid.Row="2">
+   <WrapPanel>
+    <Button Content="Seçili metni kaynağa ekle" Click="Add"/>
+    <Button Content="Kaynağı düzenle" Click="Summarize" Background="#086B63" Foreground="White"/>
+   </WrapPanel>
+   <TextBlock Margin="0,6" FontWeight="SemiBold">Taslak · Hasta, sayılar ve olumsuzlukları doğrulayın</TextBlock>
+  </StackPanel>
+  <TextBox Grid.Row="3" x:Name="Note"/>
+  <WrapPanel Grid.Row="4">
+   <Button Content="Kontrol edilen tetkikleri ekle" Click="Append"/>
+   <Button Content="Taslağı kopyala" Click="Copy"/>
+  </WrapPanel>
+ </Grid>
+</Window>
