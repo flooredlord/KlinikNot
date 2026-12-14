@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+models/
+tessdata/
+*.zip
+*.wav
+*.png
+*.gguf
+*.bin
