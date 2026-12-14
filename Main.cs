@@ -70,8 +70,14 @@ public partial class Main : Window
 
     void Add(object s,RoutedEventArgs e)
     {
-        if (Raw.SelectedText.Length==0) { Status.Text="Ekran sekmesinde anamnez metnini işaretleyin."; return; }
-        Source.AppendText(Raw.SelectedText+"\n");
+        if (Raw.Text.Length==0) { Status.Text="Önce ekranı okuyun."; return; }
+        var content = Raw.SelectionLength>0 ? Raw.SelectedText : Raw.Text;
+        if (content.Contains("referans", StringComparison.OrdinalIgnoreCase) || Lab.Text.Length>0 && Raw.SelectionLength==0) {
+            Status.Text="Tabloyu Tetkik adayları sekmesinde doğrulayın. Yalnız hikaye metnini kaynağa ekleyin.";
+            Tabs.SelectedIndex=2;
+            return;
+        }
+        Source.AppendText(content+"\n");
         Tabs.SelectedIndex=1;
     }
 
@@ -114,10 +120,12 @@ public partial class Main : Window
         if (mic!=null) return;
         var input=Source.Text.Trim();
         if (input.Length==0) { Tabs.SelectedIndex=1; Status.Text="Önce anamnez kaynağı ekleyin."; return; }
+        if (Note.Text.Length>0 && MessageBox.Show("Mevcut taslak ve eklenmiş tetkikler değiştirilsin mi?", "Yeni taslak",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
         Run(async ()=>{
             Status.Text="Yerel model çalışıyor…";
-            Note.Clear();
-            Note.Text=await Task.Run(()=>Models.Arrange(input));
+            var result=await Task.Run(()=>Models.Arrange(input));
+            if (result.Length==0) throw new InvalidOperationException();
+            Note.Text=result;
             Status.Text="Taslak hatalı veya eksik olabilir. Kaynakla karşılaştırın.";
         });
     }
