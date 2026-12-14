@@ -198,7 +198,14 @@ static class Startup
 {
     [STAThread] static int Main(string[] args)
     {
-        if (args.Contains("--self-test")) return SelfTest.Run();
+        bool testing=args.Contains("--self-test");
+        // Native libraries receive short ASCII paths relative to the executable.
+        try { System.IO.Directory.SetCurrentDirectory(AppContext.BaseDirectory); }
+        catch (Exception) {
+            if(!testing) MessageBox.Show(Portable.Describe(15));
+            return 15;
+        }
+        if (testing) return SelfTest.Run();
         Lite.Main.MainEntry();
         return 0;
     }

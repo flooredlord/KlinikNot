@@ -6,12 +6,18 @@ static class SelfTest
 {
     public static int Run()
     {
+        int stage=14;
         try
         {
+            int verification=Lite.Portable.Verify();
+            if(verification!=0) return verification;
+            stage=1;
             var app=new System.Windows.Application();
             var window=new Lite.Main();
             window.TestHistory();
+            stage=5;
             if(!Clinical.Drugs("Coraspin 100 mg").Any()) return 5;
+            stage=2;
             using var bmp=new Bitmap(880,240);
             using (var g=Graphics.FromImage(bmp))
             using (var font=new Font("Arial",18))
@@ -26,17 +32,14 @@ static class SelfTest
             using var buffer=new MemoryStream();
             bmp.Save(buffer,System.Drawing.Imaging.ImageFormat.Png);
             var result=Capture.Recognize(buffer.ToArray());
-            File.WriteAllText("fixture.txt",result.raw+"\n---\n"+result.labs);
             if(!result.labs.Contains("Glukoz = 105") || result.labs.Contains("= 74")) return 2;
+            stage=3;
             var text=Models.Arrange("Bilinen hiper tanesiyon tanısı mevcut. Ateşi yok.").GetAwaiter().GetResult();
             if (!text.Contains("hipertansiyon") || !text.Contains("Ateşi yok.")) return 3;
+            stage=4;
             Models.Listen(new float[32000]).GetAwaiter().GetResult();
             return 0;
         }
-        catch(Exception ex)
-        {
-            File.WriteAllText("fixture-error.txt",ex.ToString());
-            return 4;
-        }
+        catch(Exception) { return stage; }
     }
 }

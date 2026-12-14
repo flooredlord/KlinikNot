@@ -19,7 +19,10 @@
    <RowDefinition Height="1.1*"/><RowDefinition Height="Auto"/>
   </Grid.RowDefinitions>
   <StackPanel>
-   <TextBlock FontSize="24" FontWeight="SemiBold">KlinikNot   ·   Lite 1.4</TextBlock>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Content="Paketi test et" Click="TestPackage"/>
+    <TextBlock FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center">KlinikNot · Lite 1.5</TextBlock>
+   </DockPanel>
    <TextBlock Margin="0,6" TextWrapping="Wrap">Ctrl + Shift + E · Ön plandaki pencereyi al. Her hasta için Yeni hasta seçin.</TextBlock>
    <WrapPanel>
     <Button Content="3 sn sonra oku" Click="Delay"/>

@@ -1,6 +1,14 @@
-# KlinikNot Lite 1.4 • Windows x64 • Deneysel
+# KlinikNot Lite 1.5 • Windows x64 • Deneysel
 
-1.0–1.3 için uygulamayı kapatın. Mevcut klasörün yedeğini alın. Güncelleme ZIP'indeki dosyaları KlinikNot.exe yanına çıkarıp aynı adlı dosyaları değiştirin. Modelleri koruyun. İlk kullanım için tam paketi çıkarın. C:\KlinikNot gibi kısa bir klasör yolu seçin. Güvenlik politikası engellerse kurum BT birimine danışın.
+1.0–1.4 için uygulamayı kapatın. Mevcut klasörün yedeğini alın. Güncelleme ZIP'indeki dosyaları KlinikNot.exe yanına çıkarıp aynı adlı dosyaları değiştirin. Modelleri koruyun. İlk kullanım için tam paketi çıkarın. Uygulama kendi klasörünü kullanır. Sabit bir sürücü harfi gerekmez. Güvenlik politikası engellerse kurum BT birimine danışın.
+
+## Taşınabilir kullanım
+
+- USB için ZIP içeriğini tamamen çıkarın. Mevcut kurulumunuzu güncellediyseniz tüm klasörü taşıyın. Yalnız EXE veya güncelleme dosyaları yeterli değildir. 2 GB boş alan bırakın.
+- Hedef bilgisayarda Windows x64 ve kurumun uygulama çalıştırma izni gerekir. USB, mikrofon veya ekran görüntüsü kısıtlarını kurum BT birimiyle görüşün.
+- Evde ağı kapatıp USB içindeki KlinikNot.exe dosyasını açın. Paketi test et düğmesi dört veri dosyasının SHA-256 değerini, yapay tabloyu, örnek metni ve sessiz ses örneğini kontrol eder. Test yazma izni istemez. Gerçek mikrofonu ayrıca örnek bir cümleyle deneyin.
+- Düşük hızlı USB'de model yükleme zaman alabilir. Test ve uygulama tamamen kapanmadan USB'yi çıkarmayın. Çıkarırken Windows'un güvenli kaldır seçeneğini kullanın. Çok uzun yollar, ağ klasörleri ve her donanım kombinasyonu doğrulanmadı.
+- Program çevrimdışıdır. Paket testi gerçek hasta verisi kullanmaz. Kurum onayı ve klinik doğrulama öncesinde yalnız sentetik örneklerle deneyin.
 
 ## Ekranlar
 

@@ -30,15 +30,39 @@ jobs:
           foreach ($file in 'msvcp140.dll','vcomp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
             Copy-Item "$env:windir\System32\$file" Lite/
           }
-      - name: Synthetic OCR and offline engine checks
+      - name: Offline checks in original and relocated read-only folders
         shell: pwsh
         run: |
-          $process = Start-Process -FilePath .\Lite\KlinikNot.exe -ArgumentList '--self-test' -Wait -PassThru
-          Get-ChildItem fixture*.txt | Get-Content
-          if ($process.ExitCode -ne 0) { throw "Test exit $($process.ExitCode)" }
+          function Test-Portable([string] $exe) {
+            Write-Host "Testing $exe"
+            $proc = Start-Process -FilePath $exe -WorkingDirectory $env:TEMP -ArgumentList '--self-test' -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Test exit $($proc.ExitCode)" }
+          }
+          Test-Portable (Resolve-Path .\Lite\KlinikNot.exe).Path
+          $disk = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'PortableTest')
+          $folder = Join-Path $disk.FullName 'Türkçe İlaç ŞĞ Üö ı'
+          Copy-Item Lite -Destination $folder -Recurse
+          $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $deny = "*$($sid):(OI)(CI)(WD,AD,WA,WEA)"
+          icacls $folder /deny $deny
+          if ($LASTEXITCODE) { throw 'Could not apply read-only test' }
+          try {
+            foreach ($drive in 'V:', 'Y:') {
+              subst $drive $disk.FullName
+              if ($LASTEXITCODE) { throw 'Drive assignment failed' }
+              try {
+                $base = "$drive\Türkçe İlaç ŞĞ Üö ı"
+                $blocked = $false
+                try { [IO.File]::WriteAllText("$base\probe.tmp",'test') }
+                catch [System.UnauthorizedAccessException] { $blocked = $true }
+                if (!$blocked) { throw 'Write was unexpectedly allowed' }
+                Test-Portable "$base\KlinikNot.exe"
+              } finally { subst $drive /D }
+            }
+          } finally { icacls $folder /remove:d "*$sid" }
       - uses: actions/upload-artifact@v4
         with:
-          name: KlinikNot-1.4-Guncelleme
+          name: KlinikNot-1.5-Guncelleme
           path: |
             Lite/KlinikNot.exe
             Lite/KlinikNot.dll
@@ -48,7 +72,7 @@ jobs:
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: KlinikNot-Lite-1.4
+          name: KlinikNot-Lite-1.5
           path: Lite/
           compression-level: 0
           retention-days: 30

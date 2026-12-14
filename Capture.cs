@@ -28,7 +28,7 @@ static class Capture
 
     public static (string raw,string labs,double quality) Recognize(byte[] bytes)
     {
-        using var engine = new TesseractEngine(Path.Combine(AppContext.BaseDirectory,"tessdata"),"tur+eng",EngineMode.LstmOnly);
+        using var engine = new TesseractEngine("tessdata","tur+eng",EngineMode.LstmOnly);
         using var pix = Pix.LoadFromMemory(bytes);
         using var gray = pix.ConvertRGBToGray(0.25f,0.45f,0.30f);
         using var aligned = gray.Deskew();

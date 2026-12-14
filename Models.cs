@@ -7,7 +7,7 @@ using Whisper.net;
 
 static class Models
 {
-    static string Model(string file) => Path.Combine(AppContext.BaseDirectory,"models",file);
+    static string Model(string file) => Path.Combine("models",file);
 
     public static async Task<string> Listen(float[] audio)
     {
