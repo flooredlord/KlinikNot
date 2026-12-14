@@ -1,0 +1,39 @@
+name: KlinikNot Lite Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/lite.yml']
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project Tests
+      - run: dotnet publish KlinikNot.csproj -c Release -r win-x64 --self-contained -o Lite
+      - shell: bash
+        run: |
+          bash models.sh Lite
+          cp KULLANIM.md SHA256SUMS Lite/
+          cd Lite
+          sha256sum -c SHA256SUMS
+          test -f KlinikNot.exe
+      - shell: pwsh
+        run: |
+          foreach ($file in 'msvcp140.dll','vcomp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+            Copy-Item "$env:windir\System32\$file" Lite/
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KlinikNot-Lite
+          path: Lite/
+          compression-level: 0
+          retention-days: 7
+
