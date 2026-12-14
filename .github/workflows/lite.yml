@@ -38,7 +38,7 @@ jobs:
           if ($process.ExitCode -ne 0) { throw "Test exit $($process.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
-          name: KlinikNot-1.1-Guncelleme
+          name: KlinikNot-1.2-Guncelleme
           path: |
             Lite/KlinikNot.exe
             Lite/KlinikNot.dll
@@ -48,7 +48,7 @@ jobs:
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: KlinikNot-Lite-1.1
+          name: KlinikNot-Lite-1.2
           path: Lite/
           compression-level: 0
           retention-days: 30

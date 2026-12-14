@@ -24,6 +24,18 @@ static class Draft
         return s;
     }
 
+    public static string Paragraph(string source) =>
+        string.Join(" ", Sentences(source));
+
+    public static string WithLabs(string note,string labs)
+    {
+        var entries=labs.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
+        if(entries.Length==0) return note;
+        var prefix=note.TrimEnd();
+        if(prefix.Length>0) prefix += ".!?;:".Contains(prefix[^1]) ? " " : ". ";
+        return prefix+"Tetkikler: "+string.Join("; ",entries)+".";
+    }
+
     // Never display model-authored prose. Preserve source order, including unclassified lines.
     public static string Render(string[] sentences,string labels)
     {

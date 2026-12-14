@@ -146,6 +146,12 @@ public partial class Main : Window
         var input=Source.Text.Trim();
         if (input.Length==0) { Tabs.SelectedIndex=1; Status.Text="Önce anamnez kaynağı ekleyin."; return; }
         if (Note.Text.Length>0 && MessageBox.Show("Mevcut taslak ve eklenmiş tetkikler değiştirilsin mi?", "Yeni taslak",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
+        if (Sections.IsChecked!=true)
+        {
+            Note.Text=Draft.Paragraph(input);
+            Status.Text="Tek paragraf hazır. Hasta bilgilerini ve ilaç adlarını doğrulayın.";
+            return;
+        }
         Run(async ()=>{
             Status.Text="Yerel model çalışıyor…";
             string result;
@@ -164,10 +170,14 @@ public partial class Main : Window
     void Append(object s,RoutedEventArgs e)
     {
         Tabs.SelectedIndex=2;
-        if (Lab.Text.Length==0) { Status.Text="Aday yok. Değerleri ekrandan doğrulayıp elle girebilirsiniz."; return; }
-        if (MessageBox.Show("Hasta, tarih, birimler ve değerleri doğruladınız mı?",
-            "Tetkikler",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
-            Note.AppendText("\nTETKİKLER\n"+Lab.Text+"\n");
+        if (string.IsNullOrWhiteSpace(Lab.Text)) { Status.Text="Aday yok. Değerleri ekrandan doğrulayıp elle girebilirsiniz."; return; }
+        if (Note.Text.Length==0 && Source.Text.Trim().Length>0) { Status.Text="Önce muayene notunu oluşturun."; return; }
+        if (MessageBox.Show("Tetkikler muayene notuyla aynı hastaya mı ait? Tarih, birimleri ve değerleri doğruladınız mı?",
+            "Tetkikler",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
+        {
+            Note.Text=Draft.WithLabs(Note.Text,Lab.Text);
+            Status.Text="Tetkikler muayene notunun sonuna eklendi.";
+        }
     }
 
     void Copy(object s,RoutedEventArgs e)

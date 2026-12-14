@@ -1,14 +1,14 @@
-# KlinikNot Lite · 1.1 · Windows x64 deneysel sürüm
+# KlinikNot Lite · 1.2 · Windows x64 deneysel sürüm
 
-1.0 kullanıcıları önce uygulamayı kapatıp mevcut klasörü yedekleyebilir ve Guncelleme ZIP içeriğini KlinikNot.exe yanına, aynı adlı dosyaları değiştirerek çıkarabilir. Modelleri koruyun. İlk kullanımda tam paket gerekir. Kısa bir yol önerilir (C:\KlinikNot).
+1.0 ve 1.1 kullanıcıları önce uygulamayı kapatıp mevcut klasörü yedekleyebilir ve Guncelleme ZIP içeriğini KlinikNot.exe yanına, aynı adlı dosyaları değiştirerek çıkarabilir. Modelleri koruyun. İlk kullanımda tam paket gerekir. Kısa bir yol önerilir (C:\KlinikNot).
 
 Tam ZIP'i tamamen çıkarıp KlinikNot.exe'yi çalıştırın. Modeller ve DLL'ler yanındaki klasörlerde kalmalı. Microsoft SmartScreen veya kurum güvenlik politikası engellerse BT'ye başvurun. İlk testte ağ bağlantısını kapatın. Yalnızca sentetik veriler kullanın.
 
 1. Bir metin düzenleyicide örnek bir hikaye açın. Pencereyi tamamen görünür tutun. Ctrl+Shift+E veya KlinikNot'taki 3 saniyelik zamanlayıcı ile yakalayın. Bu işlem o anda öndeki pencerenin ekran koordinatlarını okur. Octomed kimliğini doğrulamaz. Üstteki başka pencereler de görüntüye girebilir. Arkada sürekli izleme yoktur.
 2. Ekran sekmesinde OCR çıktısını kontrol edip düzeltin. Metni kaynağa ekle düğmesi onayla metni ekler. Önizleme 400 karakterle sınırlı olduğu için önce Ekran sekmesinde tamamını doğrulayın. Seçim varsa yalnız seçilen metin eklenir. Yeni yakalama ekran ve tetkik adaylarını değiştirir. Kaynak ve taslak korunur.
 3. Mikrofonu seçin. Dikte başlat ile sentetik bir örnek söyleyin. Seviye çubuğu konuşmayla hareket etmeli. Durdur ile yerel çözümlemeyi başlatın. Tek kayıt en fazla beş dakikadır. Canlı transkripsiyon ve konuşmacı ayrımı yoktur.
-4. Anamnez kaynağını gözden geçirip Kaynağı düzenle'ye basın. Uzun metinlerde kaynağı kısaltın. Model yalnız kategori kodu seçer. Taslak kaynak cümlelerini sınırlı yazım düzeltmeleriyle korur. Kodlar geçersizse tek Anamnez başlığı kullanılır. Başlıklar, dikte, OCR ve düzeltmeler hatalı olabilir. İlaç adlarını doğrulayın.
-5. Laboratuvar tablosunu başlıkları görünürken yakalayın. Test/Tetkik/Parametre/Analiz, Sonuç ve Referans başlıkları aranır. En fazla üç sözcüklü test ve sayısal değerler için adaylar üretilir. Bazı birimler alınır. Tarih otomatik eklenmez. Bunları ve eksik satırları elle tamamlayın. Tetkikleri taslak oluşturduktan sonra ekleyin. Yeniden özetleme taslağın yerine geçer.
+4. Anamnez kaynağını gözden geçirip Muayene notu oluştur düğmesine basın. Varsayılan çıktı başlıksız tek paragraftır. Bu mod Qwen çalıştırmaz. Başlıklara ayır seçeneğinde yerel model devreye girer. Uzun metinlerde kaynağı kısaltın. Model yalnız kategori kodu seçer. Taslak kaynak cümlelerini sınırlı yazım düzeltmeleriyle korur. Kodlar geçersizse tek Anamnez başlığı kullanılır. Başlıklar, dikte, OCR ve düzeltmeler hatalı olabilir. İlaç adlarını doğrulayın.
+5. Laboratuvar tablosunu başlıkları görünürken yakalayın. Tetkik adı, Sonuç ve Birim sütunları yeterlidir. Referans sütunu varsa ayrılır. Sonucu Bekleyenler başlığı algılandığında okuma durur. Renk ve görünüm için tek kelimelik sonuçlar da alınabilir. Bazı birimler alınır. Tarih otomatik eklenmez. Bunları ve eksik satırları elle tamamlayın. Tetkikleri taslak oluşturduktan sonra aynı hastaya ait olduklarını kontrol ederek ekleyin. Sonuçlar aynı paragrafın sonuna eklenir. Hasta eşleştirmesi otomatik değildir. Yeniden özetleme taslağın yerine geçer.
 6. Yeni hasta alanları temizler. Önceki hastaya ait metinleri karıştırmamak için her seferinde kullanın. Pano geçmişi, bulut pano eşitlemesi, işletim sistemi belleği ve hata dökümleri ayrıca yönetilir. Güvenli bellek silme veya kimlik maskeleme garantisi yoktur.
 
 ## Derleme

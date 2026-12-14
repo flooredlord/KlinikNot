@@ -13,7 +13,7 @@ static class SelfTest
             using (var font=new Font("Arial",18))
             {
                 g.Clear(Color.White);
-                string[][] table=[["Tetkik","Sonuç","Birim","Referans"],["Glukoz","105","mg/dl","74 - 100"],["Kreatinin","1.05","mg/dl","0.67 - 1.17"]];
+                string[][] table=[["Tetkik","Sonuç","Birim"],["Glukoz","105","mg/dl"],["Kreatinin","1.05","mg/dl"]];
                 g.FillRectangle(Brushes.AliceBlue,0,85,880,60);
                 for(int r=0;r<table.Length;r++)
                     for(int c=0;c<table[r].Length;c++)

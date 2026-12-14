@@ -28,3 +28,16 @@ foreach(var labels in new[]{"2,1,3","Yorum: öneri","1,3,4,5","1,2,3\nÖneri: te
         throw new Exception("Kaynağa bağlılık testi");
 }
 Console.WriteLine("Çok satırlı başlık ve dört taslak testi geçti.");
+var table=Row("Tetkik","Sonuç","Birim");
+Verify(table,Row("*CA15-3","12.0","U/ml"),"CA15-3 = 12.0 U/ml");
+Verify(table,Row("A/B","0.350",""),"A/B = 0.350");
+Verify(table,Row("Renk","SARI",""),"Renk = SARI");
+Verify(table,Row("B12","120","µg/L"),"B12 = 120 µg/L");
+Verify(table,Row("TSH","1-4","mIU/L"));
+Verify(Row("Test","Birim","Sonuç"),Row("TSH","mg","12"));
+if(Labs.Extract([table,Row("Sonucu","Bekleyenler"),Row("TestA","123","mg")])!="")
+    throw new Exception("Bekleyen tetkik");
+var paragraph=Draft.Paragraph("Baş ağrısı var.\nAteşi yok.\nDoz 2,5 mg");
+if(Draft.WithLabs(paragraph,"X = 2.0\nY = 3")!="Baş ağrısı var. Ateşi yok. Doz 2,5 mg. Tetkikler: X = 2.0; Y = 3.")
+    throw new Exception("Tek paragraf");
+Console.WriteLine("Sekiz muayene ve tetkik testi geçti.");

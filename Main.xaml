@@ -19,7 +19,7 @@
    <RowDefinition Height="1.1*"/><RowDefinition Height="Auto"/>
   </Grid.RowDefinitions>
   <StackPanel>
-   <TextBlock FontSize="24" FontWeight="SemiBold">KlinikNot   ·   Lite 1.1</TextBlock>
+   <TextBlock FontSize="24" FontWeight="SemiBold">KlinikNot   ·   Lite 1.2</TextBlock>
    <TextBlock Margin="0,6" TextWrapping="Wrap">Octomed öndeyken Ctrl + Shift + E ile görünür pencereyi oku.</TextBlock>
    <WrapPanel>
     <Button Content="3 sn sonra oku" Click="Delay"/>
@@ -41,8 +41,9 @@
   <StackPanel Grid.Row="2">
    <WrapPanel>
     <Button Content="Metni kaynağa ekle" Click="Add"/>
-    <Button Content="Kaynağı düzenle" Click="Summarize" Background="#086B63" Foreground="White"/>
+    <Button Content="Muayene notu oluştur" Click="Summarize" Background="#086B63" Foreground="White"/>
    </WrapPanel>
+   <CheckBox x:Name="Sections" Content="Başlıklara ayır (isteğe bağlı yerel model)" Margin="2,4"/>
    <TextBlock Margin="0,6" FontWeight="SemiBold">Taslak · Hasta, sayılar ve olumsuzlukları doğrulayın</TextBlock>
   </StackPanel>
   <TextBox Grid.Row="3" x:Name="Note"/>
