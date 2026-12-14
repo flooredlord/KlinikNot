@@ -35,7 +35,7 @@
   </TabControl>
   <StackPanel Grid.Row="2">
    <WrapPanel>
-    <Button Content="Seçili metni kaynağa ekle" Click="Add"/>
+    <Button Content="Ekranı kaynağa ekle" Click="Add"/>
     <Button Content="Kaynağı düzenle" Click="Summarize" Background="#086B63" Foreground="White"/>
    </WrapPanel>
    <TextBlock Margin="0,6" FontWeight="SemiBold">Taslak · Hasta, sayılar ve olumsuzlukları doğrulayın</TextBlock>
