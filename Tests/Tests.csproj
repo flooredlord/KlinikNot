@@ -4,5 +4,5 @@
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Labs.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../Draft.cs"/><Compile Include="../Labs.cs"/></ItemGroup>
 </Project>

@@ -13,3 +13,18 @@ Verify(h,[new("Hb",0,0),new("14",150,0,40)]);
 Verify(h,[new("K",0,0),new("5",140,0),new("7",165,0)]);
 Verify(Row("Test","Sonuç","Sonuç","Referans"),Row("K","5","7","3-5"));
 Console.WriteLine("7 test geçti.");
+var rows=Labs.Extract([
+    [new("Tetkik",100,50),new("Adı",140,50),new("Sonuç",300,50),new("Birim",450,50),new("Referans",650,36),new("Tetkik",900,36)],
+    [new("Aralığı",650,65)],
+    [new("Glukoz",64,96),new("105",298,96),new("mg/dl",450,96),new("74",600,96),new("100",688,96)]
+]);
+if(rows!="Glukoz = 105 mg/dl") throw new Exception(rows);
+var lines=Draft.Sentences("Bilinen hiper tanesiyon tanısı mevcut. Ateşi yok. Koveram 5 mg kullanıyor.");
+foreach(var labels in new[]{"2,1,3","Yorum: öneri","1,3,4,5","1,2,3\nÖneri: test"})
+{
+    var result=Draft.Render(lines,labels);
+    if(!result.Contains("hipertansiyon") || !result.Contains("Ateşi yok.") ||
+        !result.Contains("Koveram 5 mg") || result.Contains("öneri",StringComparison.OrdinalIgnoreCase))
+        throw new Exception("Kaynağa bağlılık testi");
+}
+Console.WriteLine("Çok satırlı başlık ve dört taslak testi geçti.");

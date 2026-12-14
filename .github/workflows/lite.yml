@@ -30,10 +30,26 @@ jobs:
           foreach ($file in 'msvcp140.dll','vcomp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
             Copy-Item "$env:windir\System32\$file" Lite/
           }
+      - name: Synthetic OCR and offline engine checks
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath .\Lite\KlinikNot.exe -ArgumentList '--self-test' -Wait -PassThru
+          Get-ChildItem fixture*.txt | Get-Content
+          if ($process.ExitCode -ne 0) { throw "Test exit $($process.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
-          name: KlinikNot-Lite
+          name: KlinikNot-1.1-Guncelleme
+          path: |
+            Lite/KlinikNot.exe
+            Lite/KlinikNot.dll
+            Lite/KlinikNot.runtimeconfig.json
+            Lite/KlinikNot.deps.json
+            Lite/KULLANIM.md
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KlinikNot-Lite-1.1
           path: Lite/
           compression-level: 0
-          retention-days: 7
+          retention-days: 30
 

@@ -26,11 +26,23 @@ static class Capture
         return buffer.ToArray();
     }
 
-    public static (string raw,string labs) Recognize(byte[] bytes)
+    public static (string raw,string labs,double quality) Recognize(byte[] bytes)
     {
         using var engine = new TesseractEngine(Path.Combine(AppContext.BaseDirectory,"tessdata"),"tur+eng",EngineMode.LstmOnly);
         using var pix = Pix.LoadFromMemory(bytes);
-        using var page = engine.Process(pix,PageSegMode.SparseText);
+        using var gray = pix.ConvertRGBToGray(0.25f,0.45f,0.30f);
+        using var aligned = gray.Deskew();
+        float factor = pix.Width* (long)pix.Height <= 2500000 ? 2f : 1f;
+        using var scaled = aligned.Scale(factor,factor);
+        var first=ReadLines(engine,scaled,PageSegMode.SparseText);
+        if(first.labs.Length>0) return first;
+        var second=ReadLines(engine,scaled,PageSegMode.SingleBlock);
+        return second.labs.Length>0 || second.quality>first.quality ? second : first;
+    }
+
+    static (string raw,string labs,double quality) ReadLines(TesseractEngine engine, Pix image, PageSegMode mode)
+    {
+        using var page = engine.Process(image,mode);
         using var it = page.GetIterator();
         var words = new List<Word>();
         it.Begin();
@@ -43,10 +55,10 @@ static class Capture
         var lines = new List<List<Word>>();
         foreach (var w in words.OrderBy(w=>w.Y))
         {
-            if (lines.Count == 0 || w.Y-lines[^1][0].Y > 6) lines.Add([]);
+            if (lines.Count == 0 || w.Y-lines[^1][0].Y > 10) lines.Add([]);
             lines[^1].Add(w);
         }
         var raw = string.Join("\n", lines.Select(l=>string.Join(" ",l.OrderBy(w=>w.X).Select(w=>w.Text))));
-        return (raw,Labs.Extract(lines));
+        return (raw,Labs.Extract(lines),words.Where(w=>w.Confidence>65).Sum(w=>w.Text.Length));
     }
 }

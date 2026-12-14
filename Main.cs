@@ -20,6 +20,7 @@ public partial class Main : Window
     public Main()
     {
         InitializeComponent();
+        LoadDevices();
         SourceInitialized += (_,_) => {
             handle = new WindowInteropHelper(this).Handle;
             HwndSource.FromHwnd(handle).AddHook(Hotkey);
@@ -42,7 +43,9 @@ public partial class Main : Window
         Panel.IsEnabled=false;
         try { await job(); }
         catch (Exception e) {
-            Status.Text="İşlem tamamlanamadı. Pencere, model veya cihazı kontrol edin. "+e.GetType().Name;
+            Status.Text=Status.Text.StartsWith("Ses yerel") ?
+                "Dikte hatası. models/base.bin dosyasını ve klasör yolunu kontrol edin. "+e.GetType().Name :
+                "Ekran okuma başarısız. Hedef pencereyi ve tessdata klasörünü kontrol edin. "+e.GetType().Name;
         }
         finally { Panel.IsEnabled=true; }
     }
@@ -63,22 +66,32 @@ public partial class Main : Window
         var result=await Task.Run(()=>Capture.Recognize(bytes));
         Raw.Text=result.raw;
         Lab.Text=result.labs;
-        Tabs.SelectedIndex=0;
-        Status.Text=Lab.Text.Length>0 ? "Tetkik adaylarını ekrandan doğrulayın." :
-            "Güvenilir tetkik ayrımı yok. Ham metni kontrol edin.";
+        Tabs.SelectedIndex=Lab.Text.Length>0 ? 2 : 0;
+        Status.Text=Lab.Text.Length>0 ? $"{result.labs.Split('\n').Length} tetkik adayı. Eksik satırları ve değerleri doğrulayın." :
+            "Güvenilir tablo bulunamadı. Ekran metnini kontrol edin veya tabloyu büyütün.";
     }
 
     void Add(object s,RoutedEventArgs e)
     {
-        if (Raw.Text.Length==0) { Status.Text="Önce ekranı okuyun."; return; }
+        if (Raw.Text.Length==0) { Tabs.SelectedIndex=0; Status.Text="Önce ekranı okuyun."; return; }
         var content = Raw.SelectionLength>0 ? Raw.SelectedText : Raw.Text;
-        if (content.Contains("referans", StringComparison.OrdinalIgnoreCase) || Lab.Text.Length>0 && Raw.SelectionLength==0) {
-            Status.Text="Tabloyu Tetkik adayları sekmesinde doğrulayın. Yalnız hikaye metnini kaynağa ekleyin.";
-            Tabs.SelectedIndex=2;
-            return;
+        if (MessageBox.Show("Aşağıdaki metni kontrol edin. Yalnız aynı hastanın hikâyesini ekleyin. Tablo veya yanlış veri varsa iptal edip Ekran sekmesinde metni seçin.\n\n"+content[..Math.Min(content.Length,400)]+(content.Length>400?"…":""), "Anamneze ekle",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes) {
+            Tabs.SelectedIndex=0; Status.Text="Aktarım iptal edildi. Ekran metnini düzenleyebilirsiniz."; return;
         }
-        Source.AppendText(content+"\n");
+        Source.AppendText("\n"+content.Trim()+"\n");
+        Status.Text="Metin kaynağa eklendi. Mevcut dikte korundu.";
         Tabs.SelectedIndex=1;
+    }
+
+    void Refresh(object s,RoutedEventArgs e) { if(mic==null) LoadDevices(); }
+    void LoadDevices()
+    {
+        Devices.Items.Clear();
+        Devices.Items.Add("Windows varsayılan mikrofonu");
+        Devices.SelectedIndex=0;
+        try {
+            for(int i=0;i<WaveIn.DeviceCount;i++) Devices.Items.Add(WaveIn.GetCapabilities(i).ProductName);
+        } catch { Status.Text="Mikrofon listesi alınamadı. Yenile ile tekrar deneyin."; }
     }
 
     void Record(object s,RoutedEventArgs e)
@@ -86,25 +99,37 @@ public partial class Main : Window
         if (mic!=null) { Stop(); return; }
         var samples=new List<float>();
         try {
-            var device=mic=new WaveInEvent { WaveFormat=new WaveFormat(16000,16,1) };
+            var device=mic=new WaveInEvent { DeviceNumber=Devices.SelectedIndex-1, WaveFormat=new WaveFormat(16000,16,1) };
             device.DataAvailable += (_,a)=>{
-                for(int i=0;i+1<a.BytesRecorded;i+=2)
-                    samples.Add(BitConverter.ToInt16(a.Buffer,i)/32768f);
+                float peak=0;
+                for(int i=0;i+1<a.BytesRecorded;i+=2) {
+                    float sample=BitConverter.ToInt16(a.Buffer,i)/32768f;
+                    samples.Add(sample);
+                    peak=Math.Max(peak,Math.Abs(sample));
+                }
+                Dispatcher.InvokeAsync(()=>{ if(mic==device) Level.Value=Math.Clamp(100+40*Math.Log10(peak+0.00001),0,100); });
             };
             device.RecordingStopped += (_,a)=>Dispatcher.InvokeAsync(()=>{
                 if (mic!=device) return;
                 limit.Stop(); mic=null; device.Dispose();
-                Mic.Content="Dikte başlat";
+                Mic.Content="Dikte başlat"; Devices.IsEnabled=true; Level.Value=0;
                 Run(async ()=>{
-                    if (a.Exception!=null) throw a.Exception;
+                    if (a.Exception!=null) { Status.Text="Mikrofon kaydı kesildi."; return; }
+                    if (samples.Count<8000 || !samples.Any(v=>Math.Abs(v)>0.004f)) {
+                        Status.Text="Ses çok düşük veya kısa. Mikrofonu seçip seviyeyi kontrol edin."; return;
+                    }
                     Status.Text="Ses yerel olarak çözümleniyor…";
                     var text=await Task.Run(()=>Models.Listen(samples.ToArray()));
-                    Source.AppendText(text+"\n");
+                    if (string.IsNullOrWhiteSpace(text) || System.Text.RegularExpressions.Regex.IsMatch(text.Trim(), @"^\[[^\]]*\]$")) {
+                        Status.Text="Konuşma algılanmadı. Mikrofonu ve ses seviyesini kontrol edin."; return;
+                    }
+                    Source.AppendText("\n"+text.Trim()+"\n");
                     Tabs.SelectedIndex=1;
                     Status.Text="Dikte metnini kontrol edin.";
                 });
             });
             device.StartRecording();
+            Devices.IsEnabled=false;
             limit.Start();
             Mic.Content="Durdur";
             Status.Text="● Mikrofon açık · En fazla 5 dakika";
@@ -123,17 +148,24 @@ public partial class Main : Window
         if (Note.Text.Length>0 && MessageBox.Show("Mevcut taslak ve eklenmiş tetkikler değiştirilsin mi?", "Yeni taslak",MessageBoxButton.YesNo)!=MessageBoxResult.Yes) return;
         Run(async ()=>{
             Status.Text="Yerel model çalışıyor…";
-            var result=await Task.Run(()=>Models.Arrange(input));
-            if (result.Length==0) throw new InvalidOperationException();
+            string result;
+            try { result=await Task.Run(()=>Models.Arrange(input)); }
+            catch (Exception ex) {
+                Note.Text=Draft.Render(Draft.Sentences(input),"");
+                Status.Text="Model kullanılamadı. Yalnız yazım düzenlendi. "+ex.GetType().Name;
+                return;
+            }
+            
             Note.Text=result;
-            Status.Text="Taslak hatalı veya eksik olabilir. Kaynakla karşılaştırın.";
+            Status.Text="Bölüm, süre ve ilaç adlarını doğrulayın. Şüpheli ilaç adları otomatik değiştirilmez.";
         });
     }
 
     void Append(object s,RoutedEventArgs e)
     {
         Tabs.SelectedIndex=2;
-        if (Lab.Text.Length>0 && MessageBox.Show("Hasta, tarih, birimler ve değerleri doğruladınız mı?",
+        if (Lab.Text.Length==0) { Status.Text="Aday yok. Değerleri ekrandan doğrulayıp elle girebilirsiniz."; return; }
+        if (MessageBox.Show("Hasta, tarih, birimler ve değerleri doğruladınız mı?",
             "Tetkikler",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
             Note.AppendText("\nTETKİKLER\n"+Lab.Text+"\n");
     }
@@ -155,5 +187,10 @@ public partial class Main : Window
 
 static class Startup
 {
-    [STAThread] static void Main() => Lite.Main.MainEntry();
+    [STAThread] static int Main(string[] args)
+    {
+        if (args.Contains("--self-test")) return SelfTest.Run();
+        Lite.Main.MainEntry();
+        return 0;
+    }
 }
