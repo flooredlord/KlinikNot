@@ -172,10 +172,28 @@ public partial class Main : Window
         Tabs.SelectedIndex=2;
         if (string.IsNullOrWhiteSpace(Lab.Text)) { Status.Text="Aday yok. Değerleri ekrandan doğrulayıp elle girebilirsiniz."; return; }
         if (Note.Text.Length==0 && Source.Text.Trim().Length>0) { Status.Text="Önce muayene notunu oluşturun."; return; }
-        if (MessageBox.Show("Tetkikler muayene notuyla aynı hastaya mı ait? Tarih, birimleri ve değerleri doğruladınız mı?",
-            "Tetkikler",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
+        var chosen=Selection.Filter(Lab.Text,Routine.Text);
+        if (chosen.text.Length==0) {
+            Status.Text=$"Seçilen sonuç yok. {chosen.unknown} satır belirsiz. Gerekirse satır başına * koyun.";
+            return;
+        }
+        var message=$"{chosen.skipped} satır dışarıda. Bunların {chosen.unknown} tanesi belirsiz. Hasta, tarih, birimler ve sonuçlar doğru mu?";
+        var review=new Window { Owner=this, Title="Muayene notuna eklenecekler", Width=445, Height=390,
+            WindowStartupLocation=WindowStartupLocation.CenterOwner };
+        var box=new System.Windows.Controls.DockPanel { Margin=new Thickness(14) };
+        var warning=new System.Windows.Controls.TextBlock { Text=message, TextWrapping=TextWrapping.Wrap };
+        var confirm=new System.Windows.Controls.Button { Content="Kontrol ettim, ekle", Padding=new Thickness(9) };
+        confirm.Click+=(_,_)=>review.DialogResult=true;
+        System.Windows.Controls.DockPanel.SetDock(warning,System.Windows.Controls.Dock.Top);
+        System.Windows.Controls.DockPanel.SetDock(confirm,System.Windows.Controls.Dock.Bottom);
+        box.Children.Add(warning);
+        box.Children.Add(confirm);
+        box.Children.Add(new System.Windows.Controls.TextBox { Text=chosen.text, IsReadOnly=true,
+            VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto, TextWrapping=TextWrapping.Wrap });
+        review.Content=box;
+        if (review.ShowDialog()==true)
         {
-            Note.Text=Draft.WithLabs(Note.Text,Lab.Text);
+            Note.Text=Draft.WithLabs(Note.Text,chosen.text);
             Status.Text="Tetkikler muayene notunun sonuna eklendi.";
         }
     }

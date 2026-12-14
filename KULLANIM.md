@@ -1,6 +1,6 @@
-# KlinikNot Lite · 1.2 · Windows x64 deneysel sürüm
+# KlinikNot Lite · 1.3 · Windows x64 deneysel sürüm
 
-1.0 ve 1.1 kullanıcıları önce uygulamayı kapatıp mevcut klasörü yedekleyebilir ve Guncelleme ZIP içeriğini KlinikNot.exe yanına, aynı adlı dosyaları değiştirerek çıkarabilir. Modelleri koruyun. İlk kullanımda tam paket gerekir. Kısa bir yol önerilir (C:\KlinikNot).
+1.0, 1.1 ve 1.2 kullanıcıları önce uygulamayı kapatıp mevcut klasörü yedekleyebilir ve Guncelleme ZIP içeriğini KlinikNot.exe yanına, aynı adlı dosyaları değiştirerek çıkarabilir. Modelleri koruyun. İlk kullanımda tam paket gerekir. Kısa bir yol önerilir (C:\KlinikNot).
 
 Tam ZIP'i tamamen çıkarıp KlinikNot.exe'yi çalıştırın. Modeller ve DLL'ler yanındaki klasörlerde kalmalı. Microsoft SmartScreen veya kurum güvenlik politikası engellerse BT'ye başvurun. İlk testte ağ bağlantısını kapatın. Yalnızca sentetik veriler kullanın.
 
@@ -22,3 +22,11 @@ Tam ZIP'i tamamen çıkarıp KlinikNot.exe'yi çalıştırın. Modeller ve DLL'l
 Yeniden derlemede Visual C++ x64 2015–2022 çalışma zamanı veya lisanslı uygulama içi DLL dağıtımı gerekir. Hazır pakette ilgili DLL'ler yer alır. Kurumsal dağıtımdan önce lisansları, işlemci uyumluluğunu ve kurum izinlerini doğrulayın.
 
 OCR Tesseract 5 ve tessdata_fast, dikte Whisper.net ve Whisper Base, metin düzenleme LLamaSharp ve Unsloth Qwen3-1.7B Q4_K_M kullanır. Model kaynakları models.sh içinde. GitHub'a hasta verisi veya gerçek ekran görüntüsü yüklemeyin.
+
+## 1.3 • Tetkikleri gözden geçir
+
+Adaylar ekranında tüm tanınan satırlar kalır. Her zaman ekle listesinin başlangıç değeri Kre (kreatinin). Virgülle ekleme yapabilirsiniz. Liste uygulama kapanınca sıfırlanır. Kreatin ve kreatin kinaz farklı testlerdir.
+
+Satır biçimi “Sodyum = 133 mmol/L | 135 - 145” şeklindedir. Dikey çizgiden sonraki bölüm yalnız o satırın referansıdır. İki sayılı aralıklarda sınırlar dahil kabul edilir. Tek taraflı eşikler de desteklenir. Tarih, yaş veya cinsiyete göre aralık tahmin edilmez. Yıldızlı veya ekran aralığı dışında olan değerler ile rutin listeye girenler önizlemeye alınır. Yıldızla aralık çelişirse rutin liste dışında satır belirsiz sayılır. Doğruladıktan sonra yanlış aralığı düzeltin. Yıldız görünmüyorsa veya OCR atladıysa satır başına * ekleyerek seçebilirsiniz. Referansı belirsiz ve işaretsiz diğer sonuçlar normal kabul edilmez, otomatik eklenmez.
+
+Adayları kaynakla karşılaştırın. Hiç okunamayan satırlar sayaca girmez. Yanlış seçilen satırları adaylardan silin. Önizlemede yalnız aynı hastanın doğru değerlerini onaylayın. HBYS'ye aktarım elle yapılır.

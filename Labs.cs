@@ -42,7 +42,11 @@ static class Labs
             if(!Regex.IsMatch(test,@"^\p{L}[\p{L}\d% ./()-]*$")) continue;
             var unit=units.Length==1 ? line.Where(w=>InColumn(w,units[0])).ToArray() : [];
             string suffix=unit.Length==1 && unit[0].Confidence>=80 && Regex.IsMatch(unit[0].Text,@"^(?:%|[µμ\p{L}][\p{L}\d/%²³.]*)$") ? " "+unit[0].Text : "";
-            rows.Add($"{test} = {value[0].Text}{suffix}");
+            bool marked=line.Any(w=>w.Text.StartsWith('*') && w.X<result.X && w.X<=label[0].X);
+            var limits=refs.Length==1 ? line.Where(w=>InColumn(w,refs[0])).OrderBy(w=>w.X).ToArray() : [];
+            string interval=limits.Length>0 && limits.All(w=>w.Confidence>=85)
+                ? " | "+string.Join(" ",limits.Select(w=>w.Text)) : "";
+            rows.Add($"{(marked?"* ":"")}{test} = {v}{suffix}{interval}");
         }
         return string.Join("\n",rows);
     }
