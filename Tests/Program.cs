@@ -59,3 +59,27 @@ if(Selection.Filter("Potasyum = 4 | 3-5","Kre, K").text!="K 4") throw new Except
 Console.WriteLine("Tetkik seçimi, sınırlar ve kısaltmalar geçti.");
 var conflict=Selection.Filter("* Test = 5 | 1-8","Kre");
 if(conflict.text!="" || conflict.unknown!=1) throw new Exception("Çelişkili yıldız");
+static void Check(bool condition,string label)
+{
+    if(!condition) throw new Exception(label);
+}
+var meds=Clinical.Drugs("Coraspin 100 mg, Coveram 5/10 mg ve Lipitor 20 miligram").ToArray();
+Check(meds.Length==3 && meds[0].Label=="CORASPIN 100 mg (asetilsalisilik asit)" &&
+    meds[1].Label=="COVERAM 5/10 mg (perindopril + amlodipin)" &&
+    meds[2].Strength==" 20 mg","Marka ve güç");
+Check(!Clinical.Drugs("parasetamol 500 mg, krem, ABCORASPIN, Coveram Plus").Any(),"Yanlış pozitif");
+Check(Clinical.Drugs("Koveram").Single().Uncertain,"Dikte");
+Check(Clinical.Drugs("Lantus 100 IU/ml").Single().Strength=="","İnsülin için mg uydurulmadı");
+Check(Clinical.Drugs("Glifor Plus 500 mg").Single().Ingredient.Contains("gliklazid"),"Kombinasyon");
+Check(Clinical.Drugs("Coveram ve Coraspin 100 mg").First().Strength=="","Komşu ilaç dozu");
+Check(Clinical.Drugs("Lipanthyl 160 mg PLAVIX").Count()==2,"Fibrat ve antiagregan");
+Check(Clinical.Drugs("CORASPİN 100 mg/ml").Single().Strength=="","Konsantrasyon");
+var recovered=Clinical.Recover("Kreatinin 1,1 mg/dL\nCRP 44 mg/L 0-5\nSaat 11:20\nSonucu Bekleyenler\nGlu 111 mg/dL","");
+Check(recovered=="? Kreatinin = 1,1 mg/dL\n? CRP = 44 mg/L","Başlıksız satır "+recovered);
+Check(Selection.Filter(recovered,"Kre").text=="","Onaysız sonuç eklenmemeli");
+Check(Clinical.Recover("Kre 0.7-1.2\nGlukoz 70 100\nTarih 22.01.2025","")=="","Referans ve tarihler");
+Check(Clinical.Recover("Kre 1 mg/dL","Kre = 1 mg/dL")=="Kre = 1 mg/dL","Çift satır");
+Check(Selection.Filter("Potasyum = 4 | 3-5",Clinical.Profiles["Nefroloji"]).text=="K 4","Branş seçimi");
+Check(Labs.Extract([[new("Sonuç",200,0)],[new("Tetkik",10,100),new("Sonuç",200,100),new("Birim",400,100)],
+    [new("CRP",10,160),new("33",200,160),new("mg/L",400,160)]])=="CRP = 33 mg/L","İkinci sonuç başlığı");
+Console.WriteLine("İlaç, OCR ve branş testleri geçti.");

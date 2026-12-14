@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -10,6 +10,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Medicines.tsv" LogicalName="Medicines.tsv"/>
     <Compile Remove="Tests/**/*.cs"/>
     <PackageReference Include="NAudio" Version="2.2.1"/>
     <PackageReference Include="Whisper.net" Version="1.8.1"/>

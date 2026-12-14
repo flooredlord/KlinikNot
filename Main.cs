@@ -33,7 +33,7 @@ public partial class Main : Window
 
     IntPtr Hotkey(IntPtr h,int msg,IntPtr id,IntPtr data,ref bool handled)
     {
-        if (msg == 0x312 && id == 1 && Panel.IsEnabled && mic == null)
+        if (msg == 0x312 && id == 1 && IsEnabled && !reviewing && Panel.IsEnabled && mic == null)
             Run(()=>Scan(false));
         return 0;
     }
@@ -60,15 +60,26 @@ public partial class Main : Window
         }
         var target=Capture.GetForegroundWindow();
         if (target==handle || target==0) { Status.Text="Önce hedef pencereye geçin."; return; }
-        Status.Text="Pencere okunuyor…";
-        Raw.Clear(); Lab.Clear();
-        var bytes=Capture.Read(target);
-        var result=await Task.Run(()=>Capture.Recognize(bytes));
-        Raw.Text=result.raw;
-        Lab.Text=result.labs;
-        Tabs.SelectedIndex=Lab.Text.Length>0 ? 2 : 0;
-        Status.Text=Lab.Text.Length>0 ? $"{result.labs.Split('\n').Length} tetkik adayı. Eksik satırları ve değerleri doğrulayın." :
-            "Güvenilir tablo bulunamadı. Ekran metnini kontrol edin veya tabloyu büyütün.";
+        int count=Burst.IsChecked==true ? 3 : 1;
+        Burst.IsChecked=false;
+        var batch=new List<byte[]>();
+        for(int i=0;i<count;i++)
+        {
+            if (i>0) await Task.Delay(4000);
+            if (Capture.GetForegroundWindow()!=target) break;
+            Status.Text=$"Çekim {i+1}/{count} · Aynı hastanın sayfasını kaydırabilirsiniz.";
+            var bytes=Capture.Read(target);
+            if (!batch.Any(b=>b.AsSpan().SequenceEqual(bytes))) batch.Add(bytes);
+        }
+        bool stopped=Capture.GetForegroundWindow()!=target;
+        foreach(var bytes in batch)
+        {
+            Status.Text="Ekran okunuyor…";
+            var result=await Task.Run(()=>Capture.Recognize(bytes));
+            if(string.IsNullOrWhiteSpace(result.raw)) { Status.Text="Metin okunamadı. Önceki ekranlar korundu."; continue; }
+            KeepPage(result.raw,result.labs);
+        }
+        if(stopped) Status.Text="Pencere değişti. Seri durdu, alınan ekranları kontrol edin.";
     }
 
     void Add(object s,RoutedEventArgs e)
@@ -167,37 +178,6 @@ public partial class Main : Window
         });
     }
 
-    void Append(object s,RoutedEventArgs e)
-    {
-        Tabs.SelectedIndex=2;
-        if (string.IsNullOrWhiteSpace(Lab.Text)) { Status.Text="Aday yok. Değerleri ekrandan doğrulayıp elle girebilirsiniz."; return; }
-        if (Note.Text.Length==0 && Source.Text.Trim().Length>0) { Status.Text="Önce muayene notunu oluşturun."; return; }
-        var chosen=Selection.Filter(Lab.Text,Routine.Text);
-        if (chosen.text.Length==0) {
-            Status.Text=$"Seçilen sonuç yok. {chosen.unknown} satır belirsiz. Gerekirse satır başına * koyun.";
-            return;
-        }
-        var message=$"{chosen.skipped} satır dışarıda. Bunların {chosen.unknown} tanesi belirsiz. Hasta, tarih, birimler ve sonuçlar doğru mu?";
-        var review=new Window { Owner=this, Title="Muayene notuna eklenecekler", Width=445, Height=390,
-            WindowStartupLocation=WindowStartupLocation.CenterOwner };
-        var box=new System.Windows.Controls.DockPanel { Margin=new Thickness(14) };
-        var warning=new System.Windows.Controls.TextBlock { Text=message, TextWrapping=TextWrapping.Wrap };
-        var confirm=new System.Windows.Controls.Button { Content="Kontrol ettim, ekle", Padding=new Thickness(9) };
-        confirm.Click+=(_,_)=>review.DialogResult=true;
-        System.Windows.Controls.DockPanel.SetDock(warning,System.Windows.Controls.Dock.Top);
-        System.Windows.Controls.DockPanel.SetDock(confirm,System.Windows.Controls.Dock.Bottom);
-        box.Children.Add(warning);
-        box.Children.Add(confirm);
-        box.Children.Add(new System.Windows.Controls.TextBox { Text=chosen.text, IsReadOnly=true,
-            VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto, TextWrapping=TextWrapping.Wrap });
-        review.Content=box;
-        if (review.ShowDialog()==true)
-        {
-            Note.Text=Draft.WithLabs(Note.Text,chosen.text);
-            Status.Text="Tetkikler muayene notunun sonuna eklendi.";
-        }
-    }
-
     void Copy(object s,RoutedEventArgs e)
     {
         try { Clipboard.SetText(Note.Text); Status.Text="Windows panosuna kopyalandı. Pano geçmişine dikkat edin."; }
@@ -207,6 +187,7 @@ public partial class Main : Window
     void Reset(object s,RoutedEventArgs e)
     {
         if (mic!=null) { Status.Text="Önce dikteyi durdurun."; return; }
+        current=-1; History.Items.Clear(); pages.Clear(); serial=0; Burst.IsChecked=false;
         Raw.Clear(); Source.Clear(); Lab.Clear(); Note.Clear();
         Tabs.SelectedIndex=0;
         Status.Text="Alanlar temizlendi. Windows panosu ayrı yönetilir.";

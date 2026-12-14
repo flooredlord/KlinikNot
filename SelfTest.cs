@@ -8,6 +8,10 @@ static class SelfTest
     {
         try
         {
+            var app=new System.Windows.Application();
+            var window=new Lite.Main();
+            window.TestHistory();
+            if(!Clinical.Drugs("Coraspin 100 mg").Any()) return 5;
             using var bmp=new Bitmap(880,240);
             using (var g=Graphics.FromImage(bmp))
             using (var font=new Font("Arial",18))

@@ -1,6 +1,6 @@
 <Window x:Class="Lite.Main" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="KlinikNot Lite" Width="505" Height="750"
- MinWidth="460" MinHeight="655" Background="#F1F6F7" Foreground="#173645" FontSize="14">
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="KlinikNot Lite" Width="545" Height="800"
+ MinWidth="490" MinHeight="690" Background="#F1F6F7" Foreground="#173645" FontSize="14">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Padding" Value="10,8"/><Setter Property="Margin" Value="0,4,6,4"/>
@@ -19,13 +19,18 @@
    <RowDefinition Height="1.1*"/><RowDefinition Height="Auto"/>
   </Grid.RowDefinitions>
   <StackPanel>
-   <TextBlock FontSize="24" FontWeight="SemiBold">KlinikNot   ·   Lite 1.3</TextBlock>
-   <TextBlock Margin="0,6" TextWrapping="Wrap">Octomed öndeyken Ctrl + Shift + E ile görünür pencereyi oku.</TextBlock>
+   <TextBlock FontSize="24" FontWeight="SemiBold">KlinikNot   ·   Lite 1.4</TextBlock>
+   <TextBlock Margin="0,6" TextWrapping="Wrap">Ctrl + Shift + E · Ön plandaki pencereyi al. Her hasta için Yeni hasta seçin.</TextBlock>
    <WrapPanel>
     <Button Content="3 sn sonra oku" Click="Delay"/>
     <Button x:Name="Mic" Content="Dikte başlat" Click="Record"/>
     <Button Content="Yeni hasta" Click="Reset"/>
    </WrapPanel>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Content="Kaldır" Click="Forget"/>
+    <CheckBox DockPanel.Dock="Right" x:Name="Burst" VerticalAlignment="Center" Margin="6,0" Content="3 çekim · 4 sn"/>
+    <ComboBox x:Name="History" VerticalAlignment="Center" SelectionChanged="SwitchPage" ToolTip="Bu oturumdaki ekranlar"/>
+   </DockPanel>
    <DockPanel Margin="0,6">
     <Button DockPanel.Dock="Right" Content="Yenile" Click="Refresh"/>
     <ProgressBar x:Name="Level" DockPanel.Dock="Right" Width="85" Height="12" Margin="8,0" Foreground="#078575" ToolTip="Mikrofon seviyesi"/>
@@ -34,15 +39,20 @@
    <TextBlock x:Name="Status" Foreground="#086B63" TextWrapping="Wrap" Margin="0,6" Text="Yerel çalışma · Yalnızca sentetik verilerle deneyin"/>
   </StackPanel>
   <TabControl Grid.Row="1" x:Name="Tabs">
-   <TabItem Header="Ekran"><TextBox x:Name="Raw"/></TabItem>
+   <TabItem Header="Ekran">
+    <DockPanel>
+     <Button DockPanel.Dock="Top" Content="Metinden tetkikleri yeniden ayır" Click="Retry"/>
+     <TextBox x:Name="Raw"/>
+    </DockPanel>
+   </TabItem>
    <TabItem Header="Anamnez kaynağı"><TextBox x:Name="Source"/></TabItem>
    <TabItem Header="Tetkik adayları">
     <DockPanel>
      <DockPanel DockPanel.Dock="Top" Margin="4">
-      <TextBlock VerticalAlignment="Center" Text="Her zaman ekle   "/>
+      <Button x:Name="ProfileButton" Content="Genel ▾" Click="Configure" ToolTip="Branş ve tetkik listesi"/>
       <TextBox x:Name="Routine" Text="Kre" Padding="4" AcceptsReturn="False" ToolTip="Virgülle ayırın. Örnek: Kre, Na, K"/>
      </DockPanel>
-     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="5,0,5,3" FontSize="12">* işaretli veya aralık dışı sonuçlar eklenir. Elle seçmek için satır başına * koyun.</TextBlock>
+     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="5,0,5,3" FontSize="12">? satırlarını Tetkikleri seç ekranında elle doğrulayın.</TextBlock>
      <TextBox x:Name="Lab"/>
     </DockPanel>
    </TabItem>
@@ -57,7 +67,8 @@
   </StackPanel>
   <TextBox Grid.Row="3" x:Name="Note"/>
   <WrapPanel Grid.Row="4">
-   <Button Content="Tetkikleri gözden geçir" Click="Append"/>
+   <Button Content="Tetkikleri seç" Click="Append"/>
+   <Button Content="İlaçları seç" Click="Medicines"/>
    <Button Content="Taslağı kopyala" Click="Copy"/>
   </WrapPanel>
  </Grid>

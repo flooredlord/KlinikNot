@@ -4,5 +4,5 @@
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Selection.cs"/><Compile Include="../Draft.cs"/><Compile Include="../Labs.cs"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../Medicines.tsv" LogicalName="Medicines.tsv"/><Compile Include="../Clinical.cs"/><Compile Include="../Selection.cs"/><Compile Include="../Draft.cs"/><Compile Include="../Labs.cs"/></ItemGroup>
 </Project>

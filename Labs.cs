@@ -7,7 +7,9 @@ static class Labs
     public static string Extract(List<List<Word>> lines)
     {
         lines=lines.TakeWhile(l=>!l.Any(w=>Key(w).StartsWith("bekleyen"))).ToList();
-        var anchors=lines.SelectMany(l=>l).Where(w=>Key(w) is "sonuç" or "sonuc").ToList();
+        var anchors=lines.SelectMany(l=>l).Where(w=>Key(w) is "sonuç" or "sonuc")
+            .Where(w=>lines.SelectMany(l=>l).Any(h=>Math.Abs(h.Y-w.Y)<=38 &&
+                (Key(h)=="birim" || Key(h).StartsWith("referans")))).ToList();
         if (anchors.Count!=1) return "";
         var result=anchors[0];
         var header=lines.SelectMany(l=>l).Where(w=>Math.Abs(w.Y-result.Y)<=38).ToList();

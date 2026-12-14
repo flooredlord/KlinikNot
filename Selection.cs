@@ -9,9 +9,10 @@ static class Selection
         ["Sodyum"]="Na", ["Potasyum"]="K", ["Hemoglobin"]="Hb", ["HGB"]="Hb",
         ["Lökosit"]="WBC", ["Trombosit"]="PLT", ["Glukoz"]="Glu",
         ["Alanin aminotransferaz"]="ALT", ["Aspartat aminotransferaz"]="AST",
+        ["Magnezyum"]="Mg", ["Kalsiyum"]="Ca", ["Albümin"]="Alb", ["Albumin"]="Alb", ["Fosfor"]="P", ["Trigliserid"]="TG",
         ["C reaktif protein"]="CRP", ["Vitamin B12"]="B12"
     };
-    static string Short(string name) => Names.GetValueOrDefault(name.Replace('İ','i'),name);
+    public static string Short(string name) => Names.GetValueOrDefault(name.Replace('İ','i'),name);
     const string Number=@"\d+(?:[.,]\d+)?";
     static bool Parse(string text,out decimal value) =>
         decimal.TryParse(text.Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out value);
@@ -38,6 +39,7 @@ static class Selection
         int skipped=0,unknown=0;
         foreach(var line in source.Split('\n',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries))
         {
+            if(line.StartsWith("?")) { skipped++; unknown++; continue; }
             var parts=line.Split('|',StringSplitOptions.TrimEntries);
             var pair=parts[0].Split('=',2,StringSplitOptions.TrimEntries);
             if (pair.Length!=2 || pair[1].Length==0 || parts.Length>2) { skipped++; unknown++; continue; }
